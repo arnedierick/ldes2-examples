@@ -15,14 +15,17 @@ organisation as an LDES 1.0 at <https://edmo.seadatanet.org/ldes/feed>: every me
 ```
 
 ```bash
-npm run convert -- edmo                              # the changes from 2026-01-01 until 2026-10-29 (UTC)
+npm run convert -- edmo                              # all changes that EDMO keeps
 npm run check -- edmo
 ```
 
 ## From LDES 1.0 to LDES 2.0
 
-- **Window.** Every page holds the changes of some days, and links to the previous page with a
-  `tree:LessThanOrEqualToRelation` on `dct:modified`, so a client can find a window from the event stream.
+- **No window.** Every page links to the previous one with a `tree:LessThanOrEqualToRelation` on `dct:modified`, but
+  its value is the start of that previous page, not its end: the relation to the page of January 2026 says that its
+  members are at most `2026-01-01T00:00:00+01:00`, while they are of 5 to 26 January. A client that is asked for a
+  window trusts the relation, and leaves out such a page as before the window: a window from 2026-01-01 lost the 1 604
+  members of January. The configuration therefore has no window, and the conversion reads every page that EDMO keeps.
 - **Shape.** The `tree:shape` of the LDES requires properties that the members in its pages lack. ldes-client then
   dereferences every member, and EDMO answers with the web page of the organisation, of which the client would add
   the RDFa (stylesheets, an icon) to the member. The configuration therefore extracts every member as the Concise
@@ -33,8 +36,8 @@ npm run check -- edmo
   the other examples, its timestamps have a timezone offset (`+01:00`, `+02:00`), which is kept; pages are split per
   day in UTC.
 - **Pages.** One page per day in which organisations changed (`"pages": { "bucket": "day" }`).
-- **Retention.** The LDES 1.0 keeps only the latest version of every organisation (`ldes:versionAmount 1`), so
-  converting the same window later can give fewer members.
+- **Retention.** The LDES 1.0 keeps only the latest version of every organisation (`ldes:versionAmount 1`): a newer
+  version replaces an older one, so converting later gives other members.
 
 ## License
 

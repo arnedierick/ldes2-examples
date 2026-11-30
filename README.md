@@ -28,7 +28,7 @@ boundaries of messages.
 | [riverbench-muziekweb](datasets/riverbench-muziekweb) | the RiverBench dataset [muziekweb](https://w3id.org/riverbench/datasets/muziekweb/dev) | 10 000 (of 2 450 357) | ODC-By 1.0 |
 | [marine-regions](datasets/marine-regions) | the [Marine Regions LDES 1.0](https://www.marineregions.org/feed) of changes to marine place names | 3 682, default window 2025-01-01 to 2026-10-29 | CC BY 4.0 |
 | [gent-design-museum-archive](datasets/gent-design-museum-archive) | the [CoGhent LDES 1.0](https://apidg.gent.be/opendata/adlib2eventstream/v1/dmg/archief) of the archive of Design Museum Gent, in JSON-LD | 131 (all) | CC0 1.0 |
-| [edmo](datasets/edmo) | the [EDMO LDES 1.0](https://edmo.seadatanet.org/ldes/feed) of changes to the European Directory of Marine Organisations | 1 737, default window 2026-01-01 to 2026-10-29 | CC BY 4.0, under the [EMODnet terms of use](https://emodnet.ec.europa.eu/en/terms-use-emodnet-online-services-data-and-data-products) |
+| [edmo](datasets/edmo) | the [EDMO LDES 1.0](https://edmo.seadatanet.org/ldes/feed) of changes to the European Directory of Marine Organisations | 5 912, all changes that EDMO keeps | CC BY 4.0, under the [EMODnet terms of use](https://emodnet.ec.europa.eu/en/terms-use-emodnet-online-services-data-and-data-products) |
 | [nerc-p01](datasets/nerc-p01) | the [NERC Vocabulary Server LDES 1.0](http://vocab.nerc.ac.uk/ldes/P01/) of the P01 vocabulary | 50 612, all changes up to 2026-10-23 | CC BY 4.0 |
 
 The converted data is not in this repository: it is generated in `out/` (see [Output](#output)).
