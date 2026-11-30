@@ -8,7 +8,7 @@
  *    relations with a lower bound, so the client would read the whole retained stream to find one hour.
  */
 import { DataFactory } from "n3";
-import type { Quad } from "@rdfjs/types";
+import type { NamedNode, Quad } from "@rdfjs/types";
 import type { Ldes1SourceConfig } from "../config.ts";
 import { readMembers, recordingFetch, type ReadOptions, type Response } from "../client.ts";
 import { sameQuads } from "../compare.ts";
@@ -60,13 +60,18 @@ export class Ldes1Source implements Source {
 
     async describe(): Promise<SourceDescription> {
         const { store } = await fetchDocument(this.config.url, this.accept);
-        let stream = DataFactory.namedNode(this.config.url);
-        if (store.getQuads(stream, null, null, null).length === 0) {
-            const streams = store.getSubjects(RDF_TYPE, LDES_EVENT_STREAM, null);
-            if (streams.length !== 1 || streams[0].termType !== "NamedNode") {
-                throw new Error(`${this.config.url} does not describe one ldes:EventStream`);
-            }
+        // The URL can be a page (e.g. NERC), which describes the event stream next to itself
+        const url = DataFactory.namedNode(this.config.url);
+        const streams = store.getSubjects(RDF_TYPE, LDES_EVENT_STREAM, null);
+        let stream: NamedNode;
+        if (streams.some((term) => term.equals(url))) {
+            stream = url;
+        } else if (streams.length === 1 && streams[0].termType === "NamedNode") {
             stream = streams[0];
+        } else if (store.getQuads(url, null, null, null).length > 0) {
+            stream = url;
+        } else {
+            throw new Error(`${this.config.url} does not describe one ldes:EventStream`);
         }
         const iri = (predicate: string) =>
             store
