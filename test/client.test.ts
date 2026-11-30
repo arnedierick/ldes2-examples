@@ -157,3 +157,44 @@ describe("members that the server only describes in web pages", () => {
         expect(local.memberRequests()).toBe(before);
     });
 });
+
+/**
+ * One page of three members with a timestamp, of which two have the same timestamp: with a timezone at /zoned, and
+ * without one at /naive (as NERC and RiverBench write them)
+ */
+function serveTimed(): { server: http.Server; base: () => string } {
+    const server = http.createServer((request, response) => {
+        const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+        const zone = { "/zoned": "Z", "/naive": "" }[request.url ?? ""];
+        if (zone === undefined) {
+            response.writeHead(404).end();
+            return;
+        }
+        response.writeHead(200, { "content-type": "text/turtle" }).end(
+            `${PREFIXES}@prefix dct: <http://purl.org/dc/terms/> . @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+            <${base}${request.url}> a ldes:EventStream ; ldes:timestampPath dct:modified ; tree:view <${base}${request.url}> ;
+                tree:member ex:a, ex:b, ex:c .
+            ex:a dct:modified "2026-01-01T00:00:00${zone}"^^xsd:dateTime .
+            ex:b dct:modified "2026-01-01T00:00:00${zone}"^^xsd:dateTime .
+            ex:c dct:modified "2026-01-02T00:00:00${zone}"^^xsd:dateTime .`,
+        );
+    });
+    return { server, base: () => `http://127.0.0.1:${(server.address() as AddressInfo).port}` };
+}
+
+describe("a window", () => {
+    const local = serveTimed();
+    beforeAll(() => new Promise<void>((resolve) => local.server.listen(0, "127.0.0.1", resolve)));
+    afterAll(() => new Promise<void>((resolve) => local.server.close(() => resolve())));
+
+    // Timestamps without a timezone are read as UTC, as the converter reads them, whatever the timezone of the machine
+    test.each(["/zoned", "/naive"])("reads every member in it, also those at its start (%s)", async (path) => {
+        const fetch = recordingFetch("text/turtle", () => undefined, { attempts: 1 });
+        const found: string[] = [];
+        const read = { fetch, after: new Date("2026-01-01T00:00:00Z"), before: new Date("2026-01-02T00:00:00Z") };
+        for await (const member of readMembers(local.base() + path, read)) {
+            found.push(member.id.value.replace("http://example.org/", ""));
+        }
+        expect(found).toEqual(expect.arrayContaining(["a", "b"]));
+    });
+});

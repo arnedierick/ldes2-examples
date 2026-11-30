@@ -8,7 +8,7 @@
  *    relations with a lower bound, so the client would read the whole retained stream to find one hour.
  */
 import { DataFactory } from "n3";
-import type { Quad } from "@rdfjs/types";
+import type { NamedNode, Quad } from "@rdfjs/types";
 import type { Ldes1SourceConfig } from "../config.ts";
 import { readMembers, recordingFetch, type ReadOptions, type Response } from "../client.ts";
 import { sameQuads } from "../compare.ts";
@@ -60,13 +60,18 @@ export class Ldes1Source implements Source {
 
     async describe(): Promise<SourceDescription> {
         const { store } = await fetchDocument(this.config.url, this.accept);
-        let stream = DataFactory.namedNode(this.config.url);
-        if (store.getQuads(stream, null, null, null).length === 0) {
-            const streams = store.getSubjects(RDF_TYPE, LDES_EVENT_STREAM, null);
-            if (streams.length !== 1 || streams[0].termType !== "NamedNode") {
-                throw new Error(`${this.config.url} does not describe one ldes:EventStream`);
-            }
+        // The URL can be a page (e.g. NERC), which describes the event stream next to itself
+        const url = DataFactory.namedNode(this.config.url);
+        const streams = store.getSubjects(RDF_TYPE, LDES_EVENT_STREAM, null);
+        let stream: NamedNode;
+        if (streams.some((term) => term.equals(url))) {
+            stream = url;
+        } else if (streams.length === 1 && streams[0].termType === "NamedNode") {
             stream = streams[0];
+        } else if (store.getQuads(url, null, null, null).length > 0) {
+            stream = url;
+        } else {
+            throw new Error(`${this.config.url} does not describe one ldes:EventStream`);
         }
         const iri = (predicate: string) =>
             store
@@ -221,7 +226,11 @@ export class Ldes1Source implements Source {
         return raw ? [fromClient, fromPages] : [fromClient];
     }
 
-    /** What to harvest again: the fragments of the sampled members, or the stretch of the stream they are in */
+    /**
+     * What to harvest again: the fragments of the sampled members, the window of the conversion, or else the whole
+     * stream, as the conversion read it. A window that the conversion did not have would let the client leave out
+     * pages on the relations of the LDES, which are not always right (EDMO).
+     */
     private referenceHarvests(sample: SampledMember[], options: ReferenceOptions): Harvest[] {
         const timestamps = sample.map((member) => member.timestamp).filter((timestamp) => timestamp !== undefined);
         const fragments = this.config.fragments;
@@ -229,7 +238,8 @@ export class Ldes1Source implements Source {
             const starts = [...new Set(timestamps.map((timestamp) => bucketStart(timestamp, fragments.every)))].sort();
             return starts.map((start) => this.fragmentHarvest(start, fragments.every));
         }
-        if (timestamps.length === sample.length && sample.length > 0 && !fragments) {
+        const windowed = options.from !== undefined || options.until !== undefined;
+        if (windowed && timestamps.length === sample.length && sample.length > 0 && !fragments) {
             const sorted = [...timestamps].sort(compareTimestamps);
             const from = options.from ?? new Date(sorted[0].epochMs);
             const until = options.until ?? new Date(justAfter(sorted[sorted.length - 1]));

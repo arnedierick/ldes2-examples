@@ -20,6 +20,7 @@ boundaries of messages.
 | Dataset | Source | Members | License of the data |
 | --- | --- | --- | --- |
 | [telraam](datasets/telraam) | the [Telraam LDES 1.0](https://ldes.telraam-api.net/measurements) of traffic counts in Flanders | ~30 000 per hour, default window 2 hours | CC BY-NC 4.0 (non-commercial use only) |
+| [telraam-day](datasets/telraam-day) | the same Telraam LDES 1.0, for the whole of 2026-10-28, with the same pages | ~695 000 (~1 400 pages) | CC BY-NC 4.0 (non-commercial use only) |
 | [telraam-by-page](datasets/telraam-by-page) | the same Telraam LDES 1.0, from the first page of its `by-page` view, with the same pages | 500 000 (1000 pages) | CC BY-NC 4.0 (non-commercial use only) |
 | [riverbench-assist-iot-weather-graphs](datasets/riverbench-assist-iot-weather-graphs) | the RiverBench dataset [assist-iot-weather-graphs](https://w3id.org/riverbench/datasets/assist-iot-weather-graphs/dev) | 10 000 (of 701 278) | CC BY 4.0 |
 | [riverbench-citypulse-traffic-graphs](datasets/riverbench-citypulse-traffic-graphs) | the RiverBench dataset [citypulse-traffic-graphs](https://w3id.org/riverbench/datasets/citypulse-traffic-graphs/dev) | 10 000 (of 4 382 599) | CC BY 4.0 |
@@ -27,7 +28,7 @@ boundaries of messages.
 | [riverbench-muziekweb](datasets/riverbench-muziekweb) | the RiverBench dataset [muziekweb](https://w3id.org/riverbench/datasets/muziekweb/dev) | 10 000 (of 2 450 357) | ODC-By 1.0 |
 | [marine-regions](datasets/marine-regions) | the [Marine Regions LDES 1.0](https://www.marineregions.org/feed) of changes to marine place names | 3 682, default window 2025-01-01 to 2026-10-29 | CC BY 4.0 |
 | [gent-design-museum-archive](datasets/gent-design-museum-archive) | the [CoGhent LDES 1.0](https://apidg.gent.be/opendata/adlib2eventstream/v1/dmg/archief) of the archive of Design Museum Gent, in JSON-LD | 131 (all) | CC0 1.0 |
-| [edmo](datasets/edmo) | the [EDMO LDES 1.0](https://edmo.seadatanet.org/ldes/feed) of changes to the European Directory of Marine Organisations | 133, default window 2026-01-01 to 2026-10-29 | CC BY 4.0, under the [EMODnet terms of use](https://emodnet.ec.europa.eu/en/terms-use-emodnet-online-services-data-and-data-products) |
+| [edmo](datasets/edmo) | the [EDMO LDES 1.0](https://edmo.seadatanet.org/ldes/feed) of changes to the European Directory of Marine Organisations | 5 912, all changes that EDMO keeps | CC BY 4.0, under the [EMODnet terms of use](https://emodnet.ec.europa.eu/en/terms-use-emodnet-online-services-data-and-data-products) |
 | [nerc-p01](datasets/nerc-p01) | the [NERC Vocabulary Server LDES 1.0](http://vocab.nerc.ac.uk/ldes/P01/) of the P01 vocabulary | 50 612, all changes up to 2026-10-23 | CC BY 4.0 |
 
 The converted data is not in this repository: it is generated in `out/` (see [Output](#output)).

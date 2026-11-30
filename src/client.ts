@@ -11,6 +11,10 @@ export type ClientMember = Parameters<Parameters<Client["init"]>[0]>[0];
 export type ReadOptions = {
     /** Start at this page instead of looking for a view of the event stream (LDES 1.0) */
     urlIsView?: boolean;
+    /**
+     * The window [after, before) of the timestamps of the members. All members in it are read, and members up to
+     * 14 hours outside it can be read too: the caller leaves them out.
+     */
     after?: Date;
     before?: Date;
     /** Ask the client to emit the members in ascending order of their timestamp */
@@ -19,6 +23,9 @@ export type ReadOptions = {
     noShape?: boolean;
     fetch?: typeof fetch;
 };
+
+/** The largest offset of a timezone from UTC (+14:00): how much wider the window is that the client is asked for */
+const WINDOW_MARGIN_MS = 14 * 3_600_000;
 
 /** Media types of which ldes-client reads the RDFa, which is about the web page, not about a member */
 const WEB_PAGES = ["text/html", "application/xhtml+xml"];
@@ -39,8 +46,11 @@ export async function* readMembers(url: string, options: ReadOptions = {}): Asyn
         {
             url,
             urlIsView: options.urlIsView ?? false,
-            after: options.after,
-            before: options.before,
+            // The client is asked for a wider window, and the caller leaves out what is outside the window itself: the
+            // client excludes its `after` bound, and it reads a timestamp without a timezone (NERC, RiverBench) in the
+            // timezone of the machine, where the converter reads it as UTC (see time.ts)
+            after: options.after && new Date(options.after.getTime() - WINDOW_MARGIN_MS),
+            before: options.before && new Date(options.before.getTime() + WINDOW_MARGIN_MS),
             noShape: options.noShape ?? false,
             fetch:
                 fetch &&
