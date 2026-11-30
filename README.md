@@ -20,6 +20,7 @@ boundaries of messages.
 | Dataset | Source | Members | License of the data |
 | --- | --- | --- | --- |
 | [telraam](datasets/telraam) | the [Telraam LDES 1.0](https://ldes.telraam-api.net/measurements) of traffic counts in Flanders | ~30 000 per hour, default window 2 hours | CC BY-NC 4.0 (non-commercial use only) |
+| [telraam-day](datasets/telraam-day) | the same Telraam LDES 1.0, for the whole of 2026-10-28, with the same pages | ~695 000 (~1 400 pages) | CC BY-NC 4.0 (non-commercial use only) |
 | [telraam-by-page](datasets/telraam-by-page) | the same Telraam LDES 1.0, from the first page of its `by-page` view, with the same pages | 500 000 (1000 pages) | CC BY-NC 4.0 (non-commercial use only) |
 | [riverbench-assist-iot-weather-graphs](datasets/riverbench-assist-iot-weather-graphs) | the RiverBench dataset [assist-iot-weather-graphs](https://w3id.org/riverbench/datasets/assist-iot-weather-graphs/dev) | 10 000 (of 701 278) | CC BY 4.0 |
 | [riverbench-citypulse-traffic-graphs](datasets/riverbench-citypulse-traffic-graphs) | the RiverBench dataset [citypulse-traffic-graphs](https://w3id.org/riverbench/datasets/citypulse-traffic-graphs/dev) | 10 000 (of 4 382 599) | CC BY 4.0 |
