@@ -226,7 +226,11 @@ export class Ldes1Source implements Source {
         return raw ? [fromClient, fromPages] : [fromClient];
     }
 
-    /** What to harvest again: the fragments of the sampled members, or the stretch of the stream they are in */
+    /**
+     * What to harvest again: the fragments of the sampled members, the window of the conversion, or else the whole
+     * stream, as the conversion read it. A window that the conversion did not have would let the client leave out
+     * pages on the relations of the LDES, which are not always right (EDMO).
+     */
     private referenceHarvests(sample: SampledMember[], options: ReferenceOptions): Harvest[] {
         const timestamps = sample.map((member) => member.timestamp).filter((timestamp) => timestamp !== undefined);
         const fragments = this.config.fragments;
@@ -234,7 +238,8 @@ export class Ldes1Source implements Source {
             const starts = [...new Set(timestamps.map((timestamp) => bucketStart(timestamp, fragments.every)))].sort();
             return starts.map((start) => this.fragmentHarvest(start, fragments.every));
         }
-        if (timestamps.length === sample.length && sample.length > 0 && !fragments) {
+        const windowed = options.from !== undefined || options.until !== undefined;
+        if (windowed && timestamps.length === sample.length && sample.length > 0 && !fragments) {
             const sorted = [...timestamps].sort(compareTimestamps);
             const from = options.from ?? new Date(sorted[0].epochMs);
             const until = options.until ?? new Date(justAfter(sorted[sorted.length - 1]));
